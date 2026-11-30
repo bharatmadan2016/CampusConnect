@@ -1,0 +1,15 @@
+{
+  "name": "notification-worker",
+  "version": "1.0.0",
+  "type": "module",
+  "main": "worker.js",
+  "scripts": {
+    "start": "node worker.js"
+  },
+  "dependencies": {
+    "dotenv": "^16.4.5",
+    "bullmq": "^5.5.2",
+    "mongoose": "^8.2.0",
+    "jsonwebtoken": "^9.0.2"
+  }
+}

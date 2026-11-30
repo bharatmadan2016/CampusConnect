@@ -1,0 +1,184 @@
+version: '3.8'
+
+services:
+  mongo:
+    image: mongo:7
+    container_name: mongo
+    restart: unless-stopped
+    ports:
+      - '27017:27017'
+    volumes:
+      - mongo-data:/data/db
+    healthcheck:
+      test: ['CMD', 'mongosh', '--eval', 'db.adminCommand("ping")']
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - campus-net
+
+  redis:
+    image: redis:7-alpine
+    container_name: redis
+    restart: unless-stopped
+    ports:
+      - '6379:6379'
+    healthcheck:
+      test: ['CMD', 'redis-cli', 'ping']
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - campus-net
+
+  api-gateway:
+    build:
+      context: ./api-gateway
+    container_name: api-gateway
+    restart: unless-stopped
+    env_file:
+      - ./api-gateway/.env.example
+    ports:
+      - '8000:8000'
+    depends_on:
+      - auth-service
+      - user-service
+      - issue-service
+      - department-service
+      - announcement-service
+      - notification-service
+    networks:
+      - campus-net
+
+  auth-service:
+    build:
+      context: ./services/auth-service
+    container_name: auth-service
+    restart: unless-stopped
+    env_file:
+      - ./services/auth-service/.env.example
+      - ./services/auth-service/.env
+    ports:
+      - '5001:5001'
+    depends_on:
+      mongo:
+        condition: service_healthy
+    networks:
+      - campus-net
+
+  user-service:
+    build:
+      context: ./services/user-service
+    container_name: user-service
+    restart: unless-stopped
+    env_file:
+      - ./services/user-service/.env.example
+      - ./internal-services.env
+    ports:
+      - '5002:5002'
+    depends_on:
+      mongo:
+        condition: service_healthy
+    networks:
+      - campus-net
+
+  issue-service:
+    build:
+      context: ./services/issue-service
+    container_name: issue-service
+    restart: unless-stopped
+    env_file:
+      - ./services/issue-service/.env.example
+      - ./internal-services.env
+    ports:
+      - '5003:5003'
+    depends_on:
+      mongo:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - campus-net
+
+  department-service:
+    build:
+      context: ./services/department-service
+    container_name: department-service
+    restart: unless-stopped
+    env_file:
+      - ./services/department-service/.env.example
+    ports:
+      - '5004:5004'
+    depends_on:
+      mongo:
+        condition: service_healthy
+    networks:
+      - campus-net
+
+  announcement-service:
+    build:
+      context: ./services/announcement-service
+    container_name: announcement-service
+    restart: unless-stopped
+    env_file:
+      - ./services/announcement-service/.env.example
+    ports:
+      - '5005:5005'
+    depends_on:
+      mongo:
+        condition: service_healthy
+    networks:
+      - campus-net
+
+  notification-service:
+    build:
+      context: ./services/notification-service
+    container_name: notification-service
+    restart: unless-stopped
+    env_file:
+      - ./services/notification-service/.env.example
+    ports:
+      - '5006:5006'
+    depends_on:
+      mongo:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - campus-net
+
+  notification-worker:
+    build:
+      context: ./services/notification-service
+      dockerfile: Dockerfile.worker
+    container_name: notification-worker
+    restart: unless-stopped
+    env_file:
+      - ./services/notification-service/.env.example
+    depends_on:
+      mongo:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - campus-net
+
+  frontend:
+    build:
+      context: ../frontend
+    container_name: frontend
+    restart: unless-stopped
+    ports:
+      - '5173:5173'
+    depends_on:
+      - api-gateway
+    networks:
+      - campus-net
+
+volumes:
+  mongo-data:
+    driver: local
+
+networks:
+  campus-net:
+    driver: bridge
