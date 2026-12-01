@@ -1,7 +1,9 @@
 import axios from 'axios';
 
-const defaultApiUrl = import.meta.env.PROD ? '/api' : 'http://localhost:8000';
-const configuredApiUrl = import.meta.env.VITE_API_URL || defaultApiUrl;
+const configuredApiUrl = import.meta.env.VITE_API_URL;
+if (!configuredApiUrl) {
+  throw new Error('VITE_API_URL is required. Configure the deployed API gateway URL before starting the frontend.');
+}
 const apiUrl = configuredApiUrl.replace(/\/+$/, '');
 const apiBaseUrl = /\/api$/i.test(apiUrl)
   ? apiUrl
