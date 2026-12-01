@@ -9,7 +9,13 @@ dotenv.config();
 
 const app = express();
 
-const clientOrigin = process.env.CLIENT_URL || 'http://localhost:5173';
+const normalizeHttpUrl = (value) => (
+  /^https?:\/\//i.test(value) ? value : `http://${value}`
+);
+const normalizeOrigin = (value) => (
+  /^https?:\/\//i.test(value) ? value : `https://${value}`
+);
+const clientOrigin = normalizeOrigin(process.env.CLIENT_URL || 'http://localhost:5173');
 app.use(cors({ origin: clientOrigin, credentials: true }));
 
 // Rate limiting (generous for dev/internal)
@@ -21,6 +27,8 @@ app.use(limiter);
 
 // Parse JSON
 app.use(express.json());
+
+const getServiceUrl = (value, fallback) => normalizeHttpUrl(value || fallback);
 
 // JWT verification middleware for internal routes
 function verifyToken(req, res, next) {
@@ -51,7 +59,7 @@ const onProxyReqWithAuth = (proxyReq, req) => {
 app.use(
   '/api/auth',
   createProxyMiddleware({
-    target: process.env.AUTH_SERVICE_URL || 'http://auth-service:5001',
+    target: getServiceUrl(process.env.AUTH_SERVICE_URL, 'auth-service:5001'),
     changeOrigin: true,
     pathRewrite: { '^/api/auth': '/auth' },
     onProxyReq: onProxyReqWithAuth,
@@ -63,7 +71,7 @@ app.use(
   '/api/users',
   verifyToken,
   createProxyMiddleware({
-    target: process.env.USER_SERVICE_URL || 'http://user-service:5002',
+    target: getServiceUrl(process.env.USER_SERVICE_URL, 'user-service:5002'),
     changeOrigin: true,
     pathRewrite: { '^/api/users': '/users' },
     onProxyReq: onProxyReqWithAuth,
@@ -75,7 +83,7 @@ app.use(
   '/api/issues',
   verifyToken,
   createProxyMiddleware({
-    target: process.env.ISSUE_SERVICE_URL || 'http://issue-service:5003',
+    target: getServiceUrl(process.env.ISSUE_SERVICE_URL, 'issue-service:5003'),
     changeOrigin: true,
     pathRewrite: { '^/api/issues': '/issues' },
     onProxyReq: onProxyReqWithAuth,
@@ -87,7 +95,7 @@ app.use(
   '/api/departments',
   verifyToken,
   createProxyMiddleware({
-    target: process.env.DEPARTMENT_SERVICE_URL || 'http://department-service:5004',
+    target: getServiceUrl(process.env.DEPARTMENT_SERVICE_URL, 'department-service:5004'),
     changeOrigin: true,
     pathRewrite: { '^/api/departments': '/departments' },
     onProxyReq: onProxyReqWithAuth,
@@ -99,7 +107,7 @@ app.use(
   '/api/announcements',
   verifyToken,
   createProxyMiddleware({
-    target: process.env.ANNOUNCEMENT_SERVICE_URL || 'http://announcement-service:5005',
+    target: getServiceUrl(process.env.ANNOUNCEMENT_SERVICE_URL, 'announcement-service:5005'),
     changeOrigin: true,
     pathRewrite: { '^/api/announcements': '/announcements' },
     onProxyReq: onProxyReqWithAuth,
@@ -111,7 +119,7 @@ app.use(
   '/api/notifications',
   verifyToken,
   createProxyMiddleware({
-    target: process.env.NOTIFICATION_SERVICE_URL || 'http://notification-service:5006',
+    target: getServiceUrl(process.env.NOTIFICATION_SERVICE_URL, 'notification-service:5006'),
     changeOrigin: true,
     pathRewrite: { '^/api/notifications': '/notifications' },
     onProxyReq: onProxyReqWithAuth,

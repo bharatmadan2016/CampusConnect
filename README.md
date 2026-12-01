@@ -67,7 +67,9 @@ cp backend/services/issue-service/.env.example backend/services/issue-service/.e
 cp backend/services/department-service/.env.example backend/services/department-service/.env
 cp backend/services/announcement-service/.env.example backend/services/announcement-service/.env
 cp backend/services/notification-service/.env.example backend/services/notification-service/.env
+cp backend/internal-services.env.example backend/internal-services.env
 ```
+Set the same generated `JWT_SECRET` in the API Gateway and every backend service environment file. Set the same `INTERNAL_SERVICE_SECRET` in the user service, issue service, and `backend/internal-services.env`. The gateway verifies login tokens before forwarding protected dashboard requests, so a missing or different secret causes successful logins to fail on the next API request. Keep generated `.env` files private and do not commit them.
 
 #### 2. Start Frontend
 ```bash
@@ -82,6 +84,10 @@ npm run dev
 cd backend
 docker compose up --build
 ```
+
+### Option C: Render
+
+See the [Render deployment guide](./RENDER_DEPLOYMENT.md) for the Blueprint setup, required MongoDB configuration, environment variables, and post-deployment checks.
 
 ---
 

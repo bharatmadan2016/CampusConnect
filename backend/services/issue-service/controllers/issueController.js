@@ -5,16 +5,17 @@ import dotenv from 'dotenv';
 dotenv.config();
 
 const redisUrl = process.env.REDIS_URL || 'redis://redis:6379';
-let redisConnection = { host: 'redis', port: 6379 };
-try {
-  const parsed = new URL(redisUrl);
-  redisConnection = {
-    host: parsed.hostname || 'redis',
-    port: Number(parsed.port) || 6379,
-  };
-} catch {
-  // default fallback
+const parsedRedisUrl = new URL(redisUrl);
+if (!['redis:', 'rediss:'].includes(parsedRedisUrl.protocol)) {
+  throw new Error('REDIS_URL must use the redis:// or rediss:// protocol');
 }
+const redisConnection = {
+  host: parsedRedisUrl.hostname,
+  port: Number(parsedRedisUrl.port) || 6379,
+  ...(parsedRedisUrl.username && { username: decodeURIComponent(parsedRedisUrl.username) }),
+  ...(parsedRedisUrl.password && { password: decodeURIComponent(parsedRedisUrl.password) }),
+  ...(parsedRedisUrl.protocol === 'rediss:' && { tls: {} }),
+};
 
 // Simple BullMQ queue
 const notificationQueue = new Queue('notifications', { connection: redisConnection });
@@ -39,7 +40,10 @@ const getDepartmentStaff = async (department, hostel) => {
     throw new Error('INTERNAL_SERVICE_SECRET is not configured');
   }
 
-  const userServiceUrl = process.env.USER_SERVICE_URL || 'http://user-service:5002';
+  const configuredUrl = process.env.USER_SERVICE_URL || 'user-service:5002';
+  const userServiceUrl = /^https?:\/\//i.test(configuredUrl)
+    ? configuredUrl
+    : `http://${configuredUrl}`;
   const endpoint = new URL('/users/internal/staff', userServiceUrl);
   endpoint.searchParams.set('department', department);
   endpoint.searchParams.set('hostel', hostel);

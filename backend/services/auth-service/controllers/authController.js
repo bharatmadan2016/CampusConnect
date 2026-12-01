@@ -3,7 +3,7 @@ import jwt from 'jsonwebtoken';
 import User from '../models/user.js';
 import dotenv from 'dotenv';
 
-dotenv.config({ path: './backend/services/auth-service/.env' });
+dotenv.config();
 
 const MIN_PASSWORD_LENGTH = 8;
 const isValidEmail = (email) => (
@@ -11,7 +11,10 @@ const isValidEmail = (email) => (
 );
 
 const syncUserProfile = async (user) => {
-  const userServiceUrl = process.env.USER_SERVICE_URL || 'http://user-service:5002';
+  const configuredUrl = process.env.USER_SERVICE_URL || 'user-service:5002';
+  const userServiceUrl = /^https?:\/\//i.test(configuredUrl)
+    ? configuredUrl
+    : `http://${configuredUrl}`;
   const response = await fetch(`${userServiceUrl.replace(/\/$/, '')}/users/profile`, {
     headers: {
       Authorization: `Bearer ${signToken(user)}`

@@ -37,7 +37,7 @@ services:
     container_name: api-gateway
     restart: unless-stopped
     env_file:
-      - ./api-gateway/.env.example
+      - ./api-gateway/.env
     ports:
       - '8000:8000'
     depends_on:
@@ -56,7 +56,7 @@ services:
     container_name: auth-service
     restart: unless-stopped
     env_file:
-      - ./services/auth-service/.env.example
+      - ./services/auth-service/.env
       - ./services/auth-service/.env
     ports:
       - '5001:5001'
@@ -72,7 +72,7 @@ services:
     container_name: user-service
     restart: unless-stopped
     env_file:
-      - ./services/user-service/.env.example
+      - ./services/user-service/.env
       - ./internal-services.env
     ports:
       - '5002:5002'
@@ -88,7 +88,7 @@ services:
     container_name: issue-service
     restart: unless-stopped
     env_file:
-      - ./services/issue-service/.env.example
+      - ./services/issue-service/.env
       - ./internal-services.env
     ports:
       - '5003:5003'
@@ -106,7 +106,7 @@ services:
     container_name: department-service
     restart: unless-stopped
     env_file:
-      - ./services/department-service/.env.example
+      - ./services/department-service/.env
     ports:
       - '5004:5004'
     depends_on:
@@ -121,7 +121,7 @@ services:
     container_name: announcement-service
     restart: unless-stopped
     env_file:
-      - ./services/announcement-service/.env.example
+      - ./services/announcement-service/.env
     ports:
       - '5005:5005'
     depends_on:
@@ -136,7 +136,7 @@ services:
     container_name: notification-service
     restart: unless-stopped
     env_file:
-      - ./services/notification-service/.env.example
+      - ./services/notification-service/.env
     ports:
       - '5006:5006'
     depends_on:
@@ -154,7 +154,7 @@ services:
     container_name: notification-worker
     restart: unless-stopped
     env_file:
-      - ./services/notification-service/.env.example
+      - ./services/notification-service/.env
     depends_on:
       mongo:
         condition: service_healthy

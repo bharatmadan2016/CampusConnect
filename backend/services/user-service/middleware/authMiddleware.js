@@ -2,7 +2,7 @@ import jwt from 'jsonwebtoken';
 import { timingSafeEqual } from 'node:crypto';
 import dotenv from 'dotenv';
 
-dotenv.config({ path: './backend/services/user-service/.env' });
+dotenv.config();
 
 export const protect = (req, res, next) => {
   const authHeader = req.headers.authorization;

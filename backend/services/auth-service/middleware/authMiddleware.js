@@ -1,7 +1,7 @@
 import jwt from 'jsonwebtoken';
 import dotenv from 'dotenv';
 
-dotenv.config({ path: './backend/services/auth-service/.env' });
+dotenv.config();
 
 export const protect = (req, res, next) => {
   const authHeader = req.headers.authorization;

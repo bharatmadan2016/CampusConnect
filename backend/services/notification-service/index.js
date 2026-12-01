@@ -7,7 +7,7 @@ dotenv.config();
 const PORT = process.env.PORT || 5006;
 
 connectDB().then(() => {
-  app.listen(PORT, () => {
+  app.listen(PORT, '0.0.0.0', () => {
     console.log(`Notification Service listening on port ${PORT}`);
   });
 }).catch((err) => {

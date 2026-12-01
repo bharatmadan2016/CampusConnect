@@ -4,7 +4,7 @@ import dotenv from 'dotenv';
 import connectDB from './config/db.js';
 import User from './models/user.js';
 
-dotenv.config({ path: './backend/services/auth-service/.env' });
+dotenv.config();
 
 const PORT = process.env.PORT || 5001;
 
@@ -56,7 +56,7 @@ const bootstrapAdmin = async () => {
 const startServer = async () => {
   await connectDB();
   await bootstrapAdmin();
-  app.listen(PORT, () => {
+  app.listen(PORT, '0.0.0.0', () => {
     console.log(`Auth Service listening on port ${PORT}`);
   });
 };
