@@ -1,9 +1,14 @@
 import axios from 'axios';
 
-const configuredApiUrl = (import.meta.env.VITE_API_URL || 'http://localhost:8000').replace(/\/+$/, '');
-const apiBaseUrl = /\/api$/i.test(configuredApiUrl)
-  ? configuredApiUrl
-  : `${configuredApiUrl}/api`;
+const defaultApiUrl = import.meta.env.PROD
+  ? 'https://campusconnect-1-u8ih.onrender.com/api'
+  : 'http://localhost:8000';
+const configuredApiUrl = import.meta.env.VITE_API_URL || defaultApiUrl;
+const isLocalApiUrl = /^https?:\/\/(?:localhost|127\.0\.0\.1|\[::1\])(?::\d+)?(?:\/|$)/i.test(configuredApiUrl);
+const apiUrl = (import.meta.env.PROD && isLocalApiUrl ? defaultApiUrl : configuredApiUrl).replace(/\/+$/, '');
+const apiBaseUrl = /\/api$/i.test(apiUrl)
+  ? apiUrl
+  : `${apiUrl}/api`;
 
 const API = axios.create({
   baseURL: apiBaseUrl,

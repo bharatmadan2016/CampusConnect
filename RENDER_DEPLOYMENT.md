@@ -11,6 +11,8 @@ For the current deployment, the frontend origin is `https://campusconnect-asxu.o
 
 If these services already exist, apply/sync the Blueprint changes or set those exact environment variables in the Render dashboards. Save and redeploy the gateway, then redeploy the static site so Vite rebuilds with the new API URL. Do not include a trailing slash in `CLIENT_URL`.
 
+Production frontend builds use the deployed API URL by default and replace a localhost API URL if one is accidentally configured; local development continues to use `http://localhost:8000`.
+
 To check the gateway's preflight response:
 
 ```sh

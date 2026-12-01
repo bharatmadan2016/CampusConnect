@@ -12,9 +12,10 @@ const app = express();
 const normalizeHttpUrl = (value) => (
   /^https?:\/\//i.test(value) ? value : `http://${value}`
 );
-const normalizeOrigin = (value) => (
-  /^https?:\/\//i.test(value) ? value : `https://${value}`
-);
+const normalizeOrigin = (value) => {
+  const url = /^https?:\/\//i.test(value) ? value : `https://${value}`;
+  return new URL(url).origin;
+};
 const clientOrigin = normalizeOrigin(process.env.CLIENT_URL || 'http://localhost:5173');
 app.use(cors({ origin: clientOrigin, credentials: true }));
 
