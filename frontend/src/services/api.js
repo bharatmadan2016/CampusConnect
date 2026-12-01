@@ -1,8 +1,6 @@
 import axios from 'axios';
 
-const defaultApiUrl = import.meta.env.PROD
-  ? 'https://draw-onlooker-retinal.ngrok-free.dev/api'
-  : 'http://localhost:8000';
+const defaultApiUrl = import.meta.env.PROD ? '/api' : 'http://localhost:8000';
 const configuredApiUrl = import.meta.env.VITE_API_URL || defaultApiUrl;
 const apiUrl = configuredApiUrl.replace(/\/+$/, '');
 const apiBaseUrl = /\/api$/i.test(apiUrl)
@@ -11,8 +9,11 @@ const apiBaseUrl = /\/api$/i.test(apiUrl)
 
 const API = axios.create({
   baseURL: apiBaseUrl,
+  withCredentials: true,
   headers: {
-    'Content-Type': 'application/json'
+    'Content-Type': 'application/json',
+    // Prevent ngrok's browser warning page from replacing API responses.
+    'ngrok-skip-browser-warning': 'true'
   }
 });
 
@@ -21,6 +22,7 @@ API.interceptors.request.use(
   (config) => {
     const token = sessionStorage.getItem('token');
     if (token) {
+      config.headers = config.headers || {};
       config.headers.Authorization = `Bearer ${token}`;
     }
     return config;

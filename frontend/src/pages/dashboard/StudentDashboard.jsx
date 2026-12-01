@@ -49,6 +49,7 @@ export const StudentDashboard = () => {
         setAnnouncements(annRes || []);
       } catch (err) {
         console.error('Error loading dashboard data:', err);
+        toast.error(err.response?.data?.message || 'Failed to load your complaints');
       } finally {
         setLoading(false);
       }

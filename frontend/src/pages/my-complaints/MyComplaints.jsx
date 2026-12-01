@@ -4,6 +4,7 @@ import { issueService } from '../../services';
 import { Card, StatusBadge, PriorityBadge, Button } from '../../components/ui';
 import { ISSUE_CATEGORIES, ISSUE_STATUSES, ISSUE_PRIORITIES } from '../../constants';
 import { Search, Filter, PlusCircle, AlertCircle } from 'lucide-react';
+import toast from 'react-hot-toast';
 
 export const MyComplaints = () => {
   const [issues, setIssues] = useState([]);
@@ -22,6 +23,7 @@ export const MyComplaints = () => {
       setIssues(res.issues || []);
     } catch (err) {
       console.error('Failed to fetch issues', err);
+      toast.error(err.response?.data?.message || 'Failed to load complaints');
     } finally {
       setLoading(false);
     }

@@ -8,6 +8,7 @@ import jwt from 'jsonwebtoken';
 dotenv.config();
 
 const app = express();
+app.set('trust proxy', 1);
 
 const normalizeHttpUrl = (value) => (
   /^https?:\/\//i.test(value) ? value : `http://${value}`
@@ -21,14 +22,18 @@ const configuredOrigins = (process.env.CLIENT_URLS || process.env.CLIENT_URL || 
   'https://campusconnect-asxu.onrender.com',
 ].join(','))
   .split(',').map((value) => value.trim()).filter(Boolean).map(normalizeOrigin);
-app.use(cors({
+const corsOptions = {
+  methods: ['GET', 'HEAD', 'PUT', 'PATCH', 'POST', 'DELETE', 'OPTIONS'],
+  allowedHeaders: ['Authorization', 'Content-Type', 'ngrok-skip-browser-warning'],
+  credentials: true,
   origin: (origin, callback) => {
     if (!origin) return callback(null, true);
     try { return callback(null, configuredOrigins.includes(new URL(origin).origin)); }
     catch { return callback(null, false); }
   },
-  credentials: true,
-}));
+};
+app.use(cors(corsOptions));
+app.options('*', cors(corsOptions));
 
 // Rate limiting (generous for dev/internal)
 const limiter = rateLimit({
@@ -67,14 +72,20 @@ const onProxyReqWithAuth = (proxyReq, req) => {
   fixRequestBody(proxyReq, req);
 };
 
+const onProxyError = (err, req, res) => {
+  console.error(`Proxy error for ${req.method} ${req.originalUrl}: ${err.code || err.message}`);
+  if (!res.headersSent) res.status(502).json({ message: 'Upstream service unavailable' });
+};
+
 // 1. Auth Service
 app.use(
   '/api/auth',
   createProxyMiddleware({
     target: getServiceUrl(process.env.AUTH_SERVICE_URL, 'auth-service:5001'),
     changeOrigin: true,
-    pathRewrite: { '^/api/auth': '/auth' },
+    pathRewrite: (path) => path.replace(/^\/api\/auth/, '/auth'),
     onProxyReq: onProxyReqWithAuth,
+    onError: onProxyError,
   })
 );
 
@@ -85,8 +96,9 @@ app.use(
   createProxyMiddleware({
     target: getServiceUrl(process.env.USER_SERVICE_URL, 'user-service:5002'),
     changeOrigin: true,
-    pathRewrite: { '^/api/users': '/users' },
+    pathRewrite: (path) => path.replace(/^\/api\/users/, '/users'),
     onProxyReq: onProxyReqWithAuth,
+    onError: onProxyError,
   })
 );
 
@@ -97,8 +109,9 @@ app.use(
   createProxyMiddleware({
     target: getServiceUrl(process.env.ISSUE_SERVICE_URL, 'issue-service:5003'),
     changeOrigin: true,
-    pathRewrite: { '^/api/issues': '/issues' },
+    pathRewrite: (path) => path.replace(/^\/api\/issues/, '/issues'),
     onProxyReq: onProxyReqWithAuth,
+    onError: onProxyError,
   })
 );
 
@@ -109,8 +122,9 @@ app.use(
   createProxyMiddleware({
     target: getServiceUrl(process.env.DEPARTMENT_SERVICE_URL, 'department-service:5004'),
     changeOrigin: true,
-    pathRewrite: { '^/api/departments': '/departments' },
+    pathRewrite: (path) => path.replace(/^\/api\/departments/, '/departments'),
     onProxyReq: onProxyReqWithAuth,
+    onError: onProxyError,
   })
 );
 
@@ -121,8 +135,9 @@ app.use(
   createProxyMiddleware({
     target: getServiceUrl(process.env.ANNOUNCEMENT_SERVICE_URL, 'announcement-service:5005'),
     changeOrigin: true,
-    pathRewrite: { '^/api/announcements': '/announcements' },
+    pathRewrite: (path) => path.replace(/^\/api\/announcements/, '/announcements'),
     onProxyReq: onProxyReqWithAuth,
+    onError: onProxyError,
   })
 );
 
@@ -133,8 +148,9 @@ app.use(
   createProxyMiddleware({
     target: getServiceUrl(process.env.NOTIFICATION_SERVICE_URL, 'notification-service:5006'),
     changeOrigin: true,
-    pathRewrite: { '^/api/notifications': '/notifications' },
+    pathRewrite: (path) => path.replace(/^\/api\/notifications/, '/notifications'),
     onProxyReq: onProxyReqWithAuth,
+    onError: onProxyError,
   })
 );
 
