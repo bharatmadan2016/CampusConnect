@@ -1,4 +1,5 @@
 import Issue from '../models/issue.js';
+import mongoose from 'mongoose';
 import { Queue } from 'bullmq';
 import dotenv from 'dotenv';
 
@@ -189,17 +190,31 @@ export const createIssue = async (req, res) => {
 // Get a single issue
 export const getIssueById = async (req, res) => {
   const { id } = req.params;
+  if (!mongoose.isValidObjectId(id)) {
+    console.warn(`[issue-details] invalid MongoDB _id: ${id}; requester=${req.user?.id || 'unknown'} role=${req.user?.role || 'unknown'}`);
+    return res.status(400).json({ message: 'Invalid complaint ID' });
+  }
+
   try {
     const issue = await Issue.findById(id);
-    if (!issue) return res.status(404).json({ message: 'Issue not found' });
+    if (!issue) {
+      console.warn(`[issue-details] complaint not found: _id=${id}; requester=${req.user?.id || 'unknown'} role=${req.user?.role || 'unknown'}`);
+      return res.status(404).json({ message: 'Issue not found' });
+    }
 
     if (!canAccessIssue(req.user, issue)) {
+      console.warn(
+        `[issue-details] access denied: _id=${id}; requester=${req.user?.id || 'unknown'} `
+        + `role=${req.user?.role || 'unknown'} studentId=${issue.studentId} `
+        + `assignedStaffId=${issue.assignedStaffId || 'unassigned'} hostel=${issue.hostel} `
+        + `departmentId=${issue.departmentId || 'unassigned'}`
+      );
       return res.status(403).json({ message: 'Forbidden: You cannot view this complaint' });
     }
 
     res.json(issue);
   } catch (err) {
-    console.error(err);
+    console.error(`[issue-details] database failure for _id=${id}:`, err);
     res.status(500).json({ message: err.message });
   }
 };
