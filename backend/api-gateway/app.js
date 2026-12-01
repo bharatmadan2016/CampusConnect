@@ -16,7 +16,10 @@ const normalizeOrigin = (value) => {
   const url = /^https?:\/\//i.test(value) ? value : `https://${value}`;
   return new URL(url).origin;
 };
-const configuredOrigins = (process.env.CLIENT_URLS || process.env.CLIENT_URL || 'http://localhost:5173')
+const configuredOrigins = (process.env.CLIENT_URLS || process.env.CLIENT_URL || [
+  'http://localhost:5173',
+  'https://campusconnect-asxu.onrender.com',
+].join(','))
   .split(',').map((value) => value.trim()).filter(Boolean).map(normalizeOrigin);
 app.use(cors({
   origin: (origin, callback) => {
