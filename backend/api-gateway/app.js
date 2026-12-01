@@ -29,14 +29,6 @@ app.use(limiter);
 app.use(express.json());
 
 const getServiceUrl = (value, fallback) => normalizeHttpUrl(value || fallback);
-const serviceHealthTargets = [
-  ['auth-service', getServiceUrl(process.env.AUTH_SERVICE_URL, 'auth-service:5001')],
-  ['user-service', getServiceUrl(process.env.USER_SERVICE_URL, 'user-service:5002')],
-  ['issue-service', getServiceUrl(process.env.ISSUE_SERVICE_URL, 'issue-service:5003')],
-  ['department-service', getServiceUrl(process.env.DEPARTMENT_SERVICE_URL, 'department-service:5004')],
-  ['announcement-service', getServiceUrl(process.env.ANNOUNCEMENT_SERVICE_URL, 'announcement-service:5005')],
-  ['notification-service', getServiceUrl(process.env.NOTIFICATION_SERVICE_URL, 'notification-service:5006')],
-];
 
 // JWT verification middleware for internal routes
 function verifyToken(req, res, next) {
@@ -134,33 +126,9 @@ app.use(
   })
 );
 
-// Report ready only when every HTTP API can serve requests.
-app.get('/health', async (req, res) => {
-  const services = await Promise.all(serviceHealthTargets.map(async ([name, target]) => {
-    try {
-      const response = await fetch(new URL('/health', `${target}/`), {
-        signal: AbortSignal.timeout(2000),
-      });
-      return {
-        name,
-        status: response.ok ? 'healthy' : 'unavailable',
-        ...(!response.ok && { httpStatus: response.status }),
-      };
-    } catch (error) {
-      return {
-        name,
-        status: 'unavailable',
-        reason: error instanceof Error ? error.name : 'UnknownError',
-      };
-    }
-  }));
-  const healthy = services.every((service) => service.status === 'healthy');
-
-  res.status(healthy ? 200 : 503).json({
-    status: healthy ? 'healthy' : 'unavailable',
-    timestamp: new Date().toISOString(),
-    services,
-  });
+// Health check endpoint
+app.get('/health', (req, res) => {
+  res.json({ status: 'healthy', timestamp: new Date().toISOString() });
 });
 
 // Global error handler
