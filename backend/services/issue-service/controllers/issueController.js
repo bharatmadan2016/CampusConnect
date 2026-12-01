@@ -288,6 +288,9 @@ export const updateIssueStatus = async (req, res) => {
   const { id } = req.params;
   const { newStatus, remarks } = req.body;
 
+  if (!mongoose.isValidObjectId(id)) {
+    return res.status(400).json({ message: 'Invalid complaint ID' });
+  }
   if (!newStatus) return res.status(400).json({ message: 'newStatus is required' });
   if (!Issue.schema.path('status').enumValues.includes(newStatus)) {
     return res.status(400).json({ message: 'Invalid complaint status' });

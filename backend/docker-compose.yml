@@ -166,6 +166,8 @@ services:
   frontend:
     build:
       context: ../frontend
+      args:
+        VITE_API_URL: https://draw-onlooker-retinal.ngrok-free.dev/api
     container_name: frontend
     restart: unless-stopped
     ports:

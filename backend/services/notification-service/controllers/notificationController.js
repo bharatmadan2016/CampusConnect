@@ -1,3 +1,4 @@
+import mongoose from 'mongoose';
 import Notification from '../models/notification.js';
 
 // Get all notifications for logged‑in user (optionally filter by read flag)
@@ -17,6 +18,9 @@ export const getUserNotifications = async (req, res) => {
 // Mark a specific notification as read
 export const markNotificationRead = async (req, res) => {
   const { id } = req.params;
+  if (!mongoose.isValidObjectId(id)) {
+    return res.status(400).json({ message: 'Invalid notification ID' });
+  }
   try {
     const notif = await Notification.findOneAndUpdate(
       { _id: id, userId: req.user.id },

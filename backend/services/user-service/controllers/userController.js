@@ -1,4 +1,7 @@
+import mongoose from 'mongoose';
 import UserProfile from '../models/user.js';
+
+const escapeRegExp = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 // Get own profile (based on JWT user id)
 export const getProfile = async (req, res) => {
@@ -88,6 +91,9 @@ export const updateProfile = async (req, res) => {
 // Get any user by ID (admin or warden allowed)
 export const getUserById = async (req, res) => {
   const { id } = req.params;
+  if (!mongoose.isValidObjectId(id)) {
+    return res.status(400).json({ message: 'Invalid user ID' });
+  }
   try {
     const user = await UserProfile.findById(id).select('-__v');
     if (!user) return res.status(404).json({ message: 'User not found' });
@@ -102,8 +108,9 @@ export const getUserById = async (req, res) => {
 export const searchUsers = async (req, res) => {
   const { q, role, hostel, block } = req.query;
   const filter = {};
-  if (q) {
-    filter.$or = [{ name: new RegExp(q, 'i') }, { email: new RegExp(q, 'i') }];
+  if (typeof q === 'string' && q.trim()) {
+    const safeRegex = new RegExp(escapeRegExp(q.trim()), 'i');
+    filter.$or = [{ name: safeRegex }, { email: safeRegex }];
   }
   if (role) filter.role = role;
   if (hostel) filter.hostel = hostel;

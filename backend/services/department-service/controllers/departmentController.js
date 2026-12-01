@@ -1,4 +1,13 @@
+import mongoose from 'mongoose';
 import Department from '../models/department.js';
+
+const ensureValidObjectId = (id, res) => {
+  if (!mongoose.isValidObjectId(id)) {
+    res.status(400).json({ message: 'Invalid department ID' });
+    return false;
+  }
+  return true;
+};
 
 // Create a new department (Admin only)
 export const createDepartment = async (req, res) => {
@@ -14,7 +23,12 @@ export const createDepartment = async (req, res) => {
 
 export const updateDepartment = async (req, res) => {
   const { id } = req.params;
-  const updates = req.body;
+  if (!ensureValidObjectId(id, res)) return;
+  const allowedFields = ['name', 'description', 'departmentHead'];
+  const updates = {};
+  for (const field of allowedFields) {
+    if (req.body[field] !== undefined) updates[field] = req.body[field];
+  }
   try {
     const dept = await Department.findByIdAndUpdate(id, updates, { new: true, runValidators: true });
     if (!dept) return res.status(404).json({ message: 'Department not found' });
@@ -27,6 +41,7 @@ export const updateDepartment = async (req, res) => {
 
 export const deleteDepartment = async (req, res) => {
   const { id } = req.params;
+  if (!ensureValidObjectId(id, res)) return;
   try {
     const dept = await Department.findByIdAndDelete(id);
     if (!dept) return res.status(404).json({ message: 'Department not found' });
@@ -49,6 +64,7 @@ export const getAllDepartments = async (req, res) => {
 
 export const getDepartmentById = async (req, res) => {
   const { id } = req.params;
+  if (!ensureValidObjectId(id, res)) return;
   try {
     const dept = await Department.findById(id).select('-__v');
     if (!dept) return res.status(404).json({ message: 'Department not found' });
@@ -62,6 +78,7 @@ export const getDepartmentById = async (req, res) => {
 // Assign staff members (array of user IDs) to a department
 export const assignStaff = async (req, res) => {
   const { id } = req.params;
+  if (!ensureValidObjectId(id, res)) return;
   const { staffIds } = req.body; // expect array of Auth Service user IDs
   if (!Array.isArray(staffIds)) {
     return res.status(400).json({ message: 'staffIds must be an array' });
@@ -82,6 +99,7 @@ export const assignStaff = async (req, res) => {
 
 export const getDepartmentStaff = async (req, res) => {
   const { id } = req.params;
+  if (!ensureValidObjectId(id, res)) return;
   try {
     const dept = await Department.findById(id);
     if (!dept) return res.status(404).json({ message: 'Department not found' });
@@ -95,6 +113,7 @@ export const getDepartmentStaff = async (req, res) => {
 // Simple stats endpoint – returns number of staff and placeholder for issue count
 export const getDepartmentStats = async (req, res) => {
   const { id } = req.params;
+  if (!ensureValidObjectId(id, res)) return;
   try {
     const dept = await Department.findById(id);
     if (!dept) return res.status(404).json({ message: 'Department not found' });
