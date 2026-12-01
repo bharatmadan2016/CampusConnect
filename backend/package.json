@@ -1,0 +1,17 @@
+{
+  "name": "campus-connect-backend",
+  "version": "1.0.0",
+  "private": true,
+  "workspaces": [
+    "api-gateway",
+    "services/announcement-service",
+    "services/auth-service",
+    "services/department-service",
+    "services/issue-service",
+    "services/notification-service",
+    "services/user-service"
+  ],
+  "dependencies": {
+    "pm2": "^6.0.8"
+  }
+}
