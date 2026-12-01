@@ -13,6 +13,8 @@ If these services already exist, apply/sync the Blueprint changes or set those e
 
 Production frontend builds use the deployed API URL by default and replace a localhost API URL if one is accidentally configured; local development continues to use `http://localhost:8000`.
 
+The Render Blueprint deploys the gateway and Auth Service separately, so the gateway's `AUTH_SERVICE_URL` is generated from the Auth Service's private host and port. Do not set it to `127.0.0.1` in this deployment. The alternative [`backend/Dockerfile`](./backend/Dockerfile) runs services together under PM2; in that mode, loopback is the default, but `AUTH_SERVICE_URL` and the other service URL variables can override it. If loopback returns `ECONNREFUSED` in the PM2 deployment, check the Auth Service process logs and `MONGODB_URI`, because the Auth Service only listens after MongoDB connects.
+
 To check the gateway's preflight response:
 
 ```sh

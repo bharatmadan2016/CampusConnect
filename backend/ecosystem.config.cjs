@@ -1,6 +1,7 @@
 const path = require('node:path');
 
 const localServiceUrl = (port) => `http://127.0.0.1:${port}`;
+const serviceUrl = (name, port) => process.env[name] || localServiceUrl(port);
 
 const managedApp = (name, directory, script, port, env = {}) => ({
   name,
@@ -23,11 +24,11 @@ const managedApp = (name, directory, script, port, env = {}) => ({
 module.exports = {
   apps: [
     managedApp('auth-service', 'services/auth-service', 'index.js', 5001, {
-      USER_SERVICE_URL: localServiceUrl(5002),
+      USER_SERVICE_URL: serviceUrl('USER_SERVICE_URL', 5002),
     }),
     managedApp('user-service', 'services/user-service', 'index.js', 5002),
     managedApp('issue-service', 'services/issue-service', 'index.js', 5003, {
-      USER_SERVICE_URL: localServiceUrl(5002),
+      USER_SERVICE_URL: serviceUrl('USER_SERVICE_URL', 5002),
     }),
     managedApp('department-service', 'services/department-service', 'index.js', 5004),
     managedApp('announcement-service', 'services/announcement-service', 'index.js', 5005),
@@ -39,12 +40,12 @@ module.exports = {
       null
     ),
     managedApp('api-gateway', 'api-gateway', 'index.js', process.env.PORT || 8000, {
-      AUTH_SERVICE_URL: localServiceUrl(5001),
-      USER_SERVICE_URL: localServiceUrl(5002),
-      ISSUE_SERVICE_URL: localServiceUrl(5003),
-      DEPARTMENT_SERVICE_URL: localServiceUrl(5004),
-      ANNOUNCEMENT_SERVICE_URL: localServiceUrl(5005),
-      NOTIFICATION_SERVICE_URL: localServiceUrl(5006),
+      AUTH_SERVICE_URL: serviceUrl('AUTH_SERVICE_URL', 5001),
+      USER_SERVICE_URL: serviceUrl('USER_SERVICE_URL', 5002),
+      ISSUE_SERVICE_URL: serviceUrl('ISSUE_SERVICE_URL', 5003),
+      DEPARTMENT_SERVICE_URL: serviceUrl('DEPARTMENT_SERVICE_URL', 5004),
+      ANNOUNCEMENT_SERVICE_URL: serviceUrl('ANNOUNCEMENT_SERVICE_URL', 5005),
+      NOTIFICATION_SERVICE_URL: serviceUrl('NOTIFICATION_SERVICE_URL', 5006),
     }),
   ],
 };

@@ -16,8 +16,16 @@ const normalizeOrigin = (value) => {
   const url = /^https?:\/\//i.test(value) ? value : `https://${value}`;
   return new URL(url).origin;
 };
-const clientOrigin = normalizeOrigin(process.env.CLIENT_URL || 'http://localhost:5173');
-app.use(cors({ origin: clientOrigin, credentials: true }));
+const configuredOrigins = (process.env.CLIENT_URLS || process.env.CLIENT_URL || 'http://localhost:5173')
+  .split(',').map((value) => value.trim()).filter(Boolean).map(normalizeOrigin);
+app.use(cors({
+  origin: (origin, callback) => {
+    if (!origin) return callback(null, true);
+    try { return callback(null, configuredOrigins.includes(new URL(origin).origin)); }
+    catch { return callback(null, false); }
+  },
+  credentials: true,
+}));
 
 // Rate limiting (generous for dev/internal)
 const limiter = rateLimit({
